@@ -178,6 +178,14 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
 
         function addClickHandler(slot: HTMLElement) {
             slot.addEventListener('click', (event: MouseEvent) => {
+                if(event.shiftKey && event.target){
+                    let tar = event.target as HTMLElement;
+                    const par = (tar as HTMLElement).parentElement as HTMLAnchorElement | null;
+                    window.open(par?.getAttribute("href") ?? "", "_self");
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
                 event.preventDefault();
                 if (slot.find('.excalidraw-embedded-img')) {
                     event.stopPropagation();
