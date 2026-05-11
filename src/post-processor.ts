@@ -1,4 +1,4 @@
-import { MarkdownPostProcessorContext, Menu } from 'obsidian';
+import { MarkdownPostProcessorContext, Menu,MarkdownRenderer, Notice } from 'obsidian';
 import Sortable from 'sortablejs';
 import {
     moveLinesInActiveFile,
@@ -157,14 +157,49 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
         }
 
         function addCursorChangeHandler(slot: HTMLElement) {
+            let hoverTimeout: ReturnType<typeof setTimeout> | null = null;
+
             slot.addEventListener('mouseover', (event: MouseEvent) => {
                 if (event.ctrlKey || event.metaKey) {
                     slot.classList.add('help-cursor');
                 }
+
+                // Trigger Obsidian hover preview after a short delay
+                hoverTimeout = setTimeout(() => {
+                    const a = slot.find('a') as HTMLAnchorElement | null;
+                    if (a) {
+                        const linktext = a.getAttribute('data-href') || a.getAttribute('href') || '';
+                        if (linktext) {
+                            app.workspace.trigger('hover-link', {
+                                event,
+                                source: 'preview',
+                                hoverParent: slot,
+                                targetEl: a,
+                                linktext,
+                            });
+                        }
+                    } else {
+                        // Fallback: slot has href set directly (image-backed slots)
+                        const href = slot.getAttribute('href');
+                        if (href) {
+                            app.workspace.trigger('hover-link', {
+                                event,
+                                source: 'preview',
+                                hoverParent: slot,
+                                targetEl: slot,
+                                linktext: href,
+                            });
+                        }
+                    }
+                }, 300);
             });
 
             slot.addEventListener('mouseout', (event: MouseEvent) => {
                 slot.classList.remove('help-cursor');
+                if (hoverTimeout) {
+                    clearTimeout(hoverTimeout);
+                    hoverTimeout = null;
+                }
             });
 
             slot.addEventListener('mousemove', (event: MouseEvent) => {
@@ -181,7 +216,10 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
                 if(event.shiftKey && event.target){
                     let tar = event.target as HTMLElement;
                     const par = (tar as HTMLElement).parentElement as HTMLAnchorElement | null;
-                    window.open(par?.getAttribute("href") ?? "", "_self");
+                    if (par) {
+                        navigator.clipboard.writeText(par.getAttribute("href") ?? "");
+                        new Notice("Copied to clipboard");
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     return;
