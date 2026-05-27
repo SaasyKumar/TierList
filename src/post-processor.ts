@@ -168,7 +168,19 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
                 hoverTimeout = setTimeout(() => {
                     const a = slot.find('a') as HTMLAnchorElement | null;
                     if (a) {
-                        const linktext = a.getAttribute('data-href') || a.getAttribute('href') || '';
+                        let linktext = '';
+                        const img = a.firstChild as HTMLImageElement | null;
+                        const src = img?.getAttribute('src') || '';
+                        if(a.getAttribute('data-href')){
+                            linktext = a.getAttribute('data-href') || "";
+                        }else if (src && /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i.test(src)) {
+                            const m = decodeURIComponent(src).match(
+                                /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i
+                            );
+                            if (m?.[0]) {
+                                linktext = m[0];
+                            }
+                        }
                         if (linktext) {
                             app.workspace.trigger('hover-link', {
                                 event,
