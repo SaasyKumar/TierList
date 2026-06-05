@@ -1,4 +1,4 @@
-import { MarkdownPostProcessorContext, Menu,MarkdownRenderer, Notice } from 'obsidian';
+import { MarkdownPostProcessorContext, Menu,MarkdownRenderer, Notice,setTooltip } from 'obsidian';
 import Sortable from 'sortablejs';
 import {
     moveLinesInActiveFile,
@@ -167,18 +167,39 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
                 // Trigger Obsidian hover preview after a short delay
                 hoverTimeout = setTimeout(() => {
                     const a = slot.find('a') as HTMLAnchorElement | null;
-                    if (a) {
+                    const img = slot.find("img") as HTMLImageElement | null;
+                    let target;
+                    if (a || img) {
                         let linktext = '';
-                        const img = a.firstChild as HTMLImageElement | null;
-                        const src = img?.getAttribute('src') || '';
-                        if(a.getAttribute('data-href')){
-                            linktext = a.getAttribute('data-href') || "";
-                        }else if (src && /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i.test(src)) {
-                            const m = decodeURIComponent(src).match(
-                                /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i
-                            );
-                            if (m?.[0]) {
-                                linktext = m[0];
+                        if(a){
+                            target = a;
+                            const img = a.firstChild as HTMLImageElement | null;
+                            const src = img?.getAttribute('src') || '';
+                            if(event.shiftKey){
+                                const href = a.getAttribute("href");
+                                linktext = href ? new URL(href).hostname || "" : "";
+                            }else if (a.getAttribute('href')?.includes('.md')) {
+                                linktext = a.getAttribute('href') || '';
+                            }else if(a.getAttribute('data-href')){
+                                linktext = a.getAttribute('data-href') || "";
+                            }else if (src && /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i.test(src)) {
+                                const m = decodeURIComponent(src).match(
+                                    /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i
+                                );
+                                if (m?.[0]) {
+                                    linktext = m[0];
+                                }
+                            }
+                        }else {
+                            target = img;
+                            const src = img?.getAttribute('src') || '';
+                            if (src && /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i.test(src)) {
+                                const m = decodeURIComponent(src).match(
+                                    /[^/?#]+\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)(?=\?|$)/i
+                                );
+                                if (m?.[0]) {
+                                    linktext = m[0];
+                                }
                             }
                         }
                         if (linktext) {
@@ -186,7 +207,7 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
                                 event,
                                 source: 'preview',
                                 hoverParent: slot,
-                                targetEl: a,
+                                targetEl: target,
                                 linktext,
                             });
                         }

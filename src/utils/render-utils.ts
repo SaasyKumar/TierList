@@ -52,15 +52,15 @@ export async function renderSlot(plugin: Plugin, settings: TierListSettings, slo
         }
     }
 
-    const altEl = slot.find('[alt]')
-    if (altEl && !fileEmbed) {
-        if (settings.title) {
-            addTitle(slot, altEl.getAttr('alt') || '');
-        }
-        else {
-            slot.setAttr('title', altEl.getAttr('alt'));
-        }
-    }
+    // const altEl = slot.find('[alt]')
+    // if (altEl && !fileEmbed) {
+    //     if (settings.title) {
+    //         addTitle(slot, altEl.getAttr('alt') || '');
+    //     }
+    //     else {
+    //         slot.setAttr('title', altEl.getAttr('alt'));
+    //     }
+    // }
 
     const embedTitle = slot.find('.markdown-embed-title');
     if (embedTitle) {
