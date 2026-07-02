@@ -125,13 +125,15 @@ export function generateTierListPostProcessor(plugin: TierListPlugin): (tierList
             settings = Object.fromEntries(
                 Object.entries(settings).filter(([key, value]) =>
                     plugin.settings[key as keyof TierListSettings] !== value
-                ));
+                )) as Partial<TierListSettings>;
             const values = Object.entries(settings)
                 .map(([key, value]) => `\t- ${toPascalCase(key)}: ${value}`);
             if (settingsList) {
                 const settingLine = findDataLine(settingsList) + 1;
                 scroll = scrollableEl.scrollTop;
-                await replaceLinesInActiveFile(app, settingLine, settingsList.find("ul").children.length, values);
+                const settingsUl = settingsList.find("ul");
+                const lineCount = settingsUl ? settingsUl.children.length : 0;
+                await replaceLinesInActiveFile(app, settingLine, lineCount, values);
             }
             else {
                 values.unshift(`- ${localSettings.settings}`);

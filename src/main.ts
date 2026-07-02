@@ -1,7 +1,7 @@
 import { Plugin } from 'obsidian';
 import { SettingTab, TierListSettings, DEFAULT_SETTINGS } from "settings"
 import { generateTierListPostProcessor, redraw } from 'post-processor'
-import { insertTierListCommand } from 'commands'
+import { insertDefaultTierListCommand,insertCustomTierListCommand } from 'commands'
 
 export default class TierListPlugin extends Plugin {
 	settings: TierListSettings;
@@ -9,7 +9,8 @@ export default class TierListPlugin extends Plugin {
 		await this.loadSettings();
 		this.addSettingTab(new SettingTab(this.app, this));
 		this.registerMarkdownPostProcessor(generateTierListPostProcessor(this));
-		this.addCommand(insertTierListCommand(this.settings));
+		this.addCommand(insertDefaultTierListCommand(this.settings));
+		this.addCommand(insertCustomTierListCommand(this.settings));
 		this.resize();
 	}
 

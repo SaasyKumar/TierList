@@ -9,7 +9,7 @@ interface TierItem {
 }
 
 export interface TierListSettings {
-	tiers: TierItem[];
+	tiers: Record<string,TierItem[]>;
 	useColors: boolean;
 	image: string;
 	unordered: string;
@@ -28,13 +28,20 @@ export interface TierListSettings {
 }
 
 export const DEFAULT_SETTINGS: TierListSettings = {
-	tiers: [
+	tiers: {
+		"default":[
 		{ name: 'S', color: '#861d1d' },
 		{ name: 'A', color: '#ad6a28' },
 		{ name: 'B', color: '#a17e19' },
 		{ name: 'C', color: '#888814' },
-		{ name: 'D', color: '#127c36' },
+		{ name: 'D', color: '#127c36' }
 	],
+	"goat":[
+		{ name: 'GOAT', color: '#861d1d' },
+		{ name: 'Noice', color: '#ad6a28' },
+		{ name: 'Alright', color: '#a17e19' },
+		{ name: 'Peculier', color: '#9aeab5' }
+	]},
 	useColors: true,
 	image: 'Image',
 	unordered: 'To Rank',
@@ -281,11 +288,13 @@ export class SettingTab extends PluginSettingTab {
 				})
 			});
 
-		const tierListEl = containerEl.createEl('div', { cls: 'tier-lists' });
 
-		this.plugin.settings.tiers.forEach((tier, index) => {
-			const tierEl = tierListEl.createEl('div', { cls: 'tier-item', attr: { 'data-index': index.toString() } });
-
+		const keyList = Object.keys(this.plugin.settings.tiers) as Array<keyof typeof this.plugin.settings.tiers>;;
+		keyList.forEach((key)=>{
+			new Setting(containerEl).setName(key).setHeading();
+			const tierListEl = containerEl.createEl('div', { cls: 'tier-lists' });
+			this.plugin.settings.tiers[key].forEach((tier, index) => {
+			const tierEl = tierListEl.createEl('div', { cls: 'tier-item', attr: { id: key, 'data-index': index.toString() } });
 			const tierLabel = tierEl.createEl('div', { text: `Tier №${index + 1}`, cls: 'setting-item-name' });
 			// Setting For Each Default Tier Lists
 			const setting = new Setting(tierEl)
@@ -310,43 +319,43 @@ export class SettingTab extends PluginSettingTab {
 			});
 
 			// Delete Tier Button
-			setting.addButton(button => button
-				.setIcon("trash")
-				.setTooltip("Delete tier")
-				.onClick(async () => {
-					this.plugin.settings.tiers.splice(index, 1);
-					await this.plugin.saveSettings();
-					this.display();
-				})
-			);
-		});
-
-		// Add new Tier Button
-		new Setting(containerEl)
+				setting.addButton(button => button
+					.setIcon("trash")
+					.setTooltip("Delete tier")
+					.onClick(async () => {
+						this.plugin.settings.tiers[key].splice(index, 1);
+						await this.plugin.saveSettings();
+						this.display();
+					})
+				);
+			});
+			// Add new Tier Button
+			new Setting(containerEl)
 			.addButton(btn => btn
 				.setButtonText('Add tier')
 				.onClick(async () => {
-					this.plugin.settings.tiers.push({ name: '', color: '#ffffff' });
+					this.plugin.settings.tiers[key].push({ name: '', color: '#ffffff' });
 					await this.plugin.saveSettings();
 					this.display();
 				})
 			);
-
-		// Initialize Sortable
+						// Initialize Sortable
 		Sortable.create(tierListEl, {
 			// handle: '.drag-handle',
 			animation: this.plugin.settings.animation,
 			onEnd: async (evt) => {
 				const oldIndex = evt.oldIndex!;
+				console.log(evt);
 				const newIndex = evt.newIndex!;
 				if (oldIndex !== newIndex) {
-					const movedItem = this.plugin.settings.tiers.splice(oldIndex, 1)[0];
-					this.plugin.settings.tiers.splice(newIndex, 0, movedItem);
+					const movedItem = this.plugin.settings.tiers[key].splice(oldIndex, 1)[0];
+					this.plugin.settings.tiers[key].splice(newIndex, 0, movedItem);
 					await this.plugin.saveSettings();
 					this.display();
 				}
 			}
 		});
+		})
 	}
 }
 
